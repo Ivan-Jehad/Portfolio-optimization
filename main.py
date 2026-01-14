@@ -14,9 +14,8 @@ import webbrowser
 
 warnings.filterwarnings('ignore')
 
-# ==================== CONFIGURATION ====================
 EXCEL_FILE_NAME = "Portfolio_Optimizer.xlsx"
-RISK_FREE_RATE = 0.02  # 2% annual
+RISK_FREE_RATE = 0.02
 MONTE_CARLO_SIMULATIONS = 10000
 LOOKBACK_YEARS = 3
 
@@ -52,7 +51,7 @@ def get_tickers_from_user():
 
         try:
             if not os.path.exists(excel_path):
-                print(f"⚠️ File '{excel_path}' not found.")
+                print(f" File '{excel_path}' not found.")
                 print("Creating a template Excel file with example tickers...")
 
                 template_wb = Workbook()
@@ -64,11 +63,11 @@ def get_tickers_from_user():
                 template_ws['A4'] = "GOOG"
 
                 template_wb.save(excel_path)
-                print(f"✅ Template created: '{excel_path}'")
+                print(f" Template created: '{excel_path}'")
                 print("Please edit this file with your tickers and run the program again.")
                 sys.exit(0)
 
-            print(f"📖 Reading tickers from '{excel_path}'...")
+            print(f" Reading tickers from '{excel_path}'...")
 
             try:
                 df = pd.read_excel(excel_path, header=None)
@@ -80,7 +79,7 @@ def get_tickers_from_user():
                     raise ValueError("No valid tickers found")
 
             except Exception as e:
-                print(f"⚠️ Error reading tickers: {e}")
+                print(f" Error reading tickers: {e}")
                 print("Trying alternative reading method...")
 
                 df = pd.read_excel(excel_path)
@@ -92,26 +91,26 @@ def get_tickers_from_user():
                     tickers = df.iloc[:, 0].dropna().astype(str).str.strip().str.upper().tolist()
 
             if not tickers:
-                print("❌ No valid tickers found in Excel file.")
+                print(" No valid tickers found in Excel file.")
                 print("Using default example tickers instead.")
                 return ["AAPL", "MSFT", "GOOG"]
 
-            print(f"✅ Found {len(tickers)} tickers: {', '.join(tickers[:10])}" +
+            print(f" Found {len(tickers)} tickers: {', '.join(tickers[:10])}" +
                   ("..." if len(tickers) > 10 else ""))
             return tickers
 
         except Exception as e:
-            print(f"❌ Error reading Excel file: {e}")
+            print(f" Error reading Excel file: {e}")
             print("Using default example tickers instead.")
             return ["AAPL", "MSFT", "GOOG"]
 
     elif choice == "3":
         default_tickers = ["AAPL", "MSFT", "GOOG", "AMZN", "TSLA", "NVDA"]
-        print(f"\n✅ Using default example tickers: {', '.join(default_tickers)}")
+        print(f"\n Using default example tickers: {', '.join(default_tickers)}")
         return default_tickers
 
     else:
-        print("⚠️ Invalid choice. Using default example tickers.")
+        print(" Invalid choice. Using default example tickers.")
         return ["AAPL", "MSFT", "GOOG"]
 
 
@@ -128,7 +127,7 @@ def fetch_stock_data(tickers):
         data = yf.download(tickers, start=start_date, end=end_date, progress=False, group_by='ticker')
 
         if data.empty:
-            print("❌ No data downloaded. Check your ticker symbols.")
+            print(" No data downloaded. Check your ticker symbols.")
             return None
 
         if len(tickers) > 1:
@@ -143,13 +142,13 @@ def fetch_stock_data(tickers):
                         try:
                             adj_close_data[ticker] = data[ticker].iloc[:, -2]
                         except:
-                            print(f"   ⚠️ Could not extract 'Adj Close' for {ticker}, using 'Close'")
+                            print(f"    Could not extract 'Adj Close' for {ticker}, using 'Close'")
                             adj_close_data[ticker] = data[ticker]['Close']
                 else:
-                    print(f"   ⚠️ Ticker {ticker} not found in downloaded data")
+                    print(f"    Ticker {ticker} not found in downloaded data")
 
             if not adj_close_data:
-                print("❌ No valid data extracted for any ticker.")
+                print(" No valid data extracted for any ticker.")
                 return None
 
             price_data = pd.DataFrame(adj_close_data)
@@ -161,39 +160,39 @@ def fetch_stock_data(tickers):
             if 'Adj Close' in data.columns:
                 price_data = pd.DataFrame({ticker: data['Adj Close']})
             elif 'Close' in data.columns:
-                print(f"   ⚠️ Using 'Close' price instead of 'Adj Close' for {ticker}")
+                print(f"    Using 'Close' price instead of 'Adj Close' for {ticker}")
                 price_data = pd.DataFrame({ticker: data['Close']})
             else:
-                print(f"❌ No price data found for {ticker}")
+                print(f" No price data found for {ticker}")
                 return None
 
         price_data = price_data.dropna(how='all')
 
         if price_data.empty:
-            print("❌ No data after cleaning.")
+            print(" No data after cleaning.")
             return None
 
         missing_pct = price_data.isnull().sum().sum() / (price_data.shape[0] * price_data.shape[1]) * 100
         if missing_pct > 20:
-            print(f"⚠️ High missing data: {missing_pct:.1f}%")
+            print(f"⚠ High missing data: {missing_pct:.1f}%")
 
         price_data = price_data.ffill(limit=5)
         price_data = price_data.dropna()
 
         if price_data.shape[1] < 2:
-            print(f"⚠️ Only {price_data.shape[1]} valid ticker(s). Need at least 2 for portfolio optimization.")
+            print(f" Only {price_data.shape[1]} valid ticker(s). Need at least 2 for portfolio optimization.")
             if price_data.shape[1] == 1:
                 print(f"   Only {price_data.columns[0]} has valid data.")
 
-        print(f"✅ Successfully processed {price_data.shape[1]} out of {len(tickers)} tickers")
+        print(f" Successfully processed {price_data.shape[1]} out of {len(tickers)} tickers")
         print(
-            f"📅 Date range: {price_data.index[0].strftime('%Y-%m-%d')} to {price_data.index[-1].strftime('%Y-%m-%d')}")
-        print(f"📊 Data points: {price_data.shape[0]} days")
+            f" Date range: {price_data.index[0].strftime('%Y-%m-%d')} to {price_data.index[-1].strftime('%Y-%m-%d')}")
+        print(f" Data points: {price_data.shape[0]} days")
 
         return price_data
 
     except Exception as e:
-        print(f"❌ Error downloading data: {e}")
+        print(f" Error downloading data: {e}")
         print("Trying alternative download method...")
 
         try:
@@ -207,34 +206,34 @@ def fetch_stock_data(tickers):
 
                     if not ticker_data.empty and 'Adj Close' in ticker_data.columns:
                         all_data[ticker] = ticker_data['Adj Close']
-                        print("✅")
+                        print("Check")
                     elif not ticker_data.empty and 'Close' in ticker_data.columns:
                         all_data[ticker] = ticker_data['Close']
-                        print("✅ (using Close)")
+                        print("Check (using Close)")
                     else:
-                        print("❌")
+                        print("X")
 
                 except Exception as ticker_error:
-                    print(f"❌ Error: {ticker_error}")
+                    print(f" Error: {ticker_error}")
 
             if len(all_data) < 2:
-                print(f"❌ Only got {len(all_data)} valid ticker(s). Need at least 2.")
+                print(f" Only got {len(all_data)} valid ticker(s). Need at least 2.")
                 return None
 
             price_data = pd.DataFrame(all_data)
             price_data = price_data.dropna()
 
-            print(f"✅ Alternative method got {price_data.shape[1]} tickers")
+            print(f" Alternative method got {price_data.shape[1]} tickers")
             return price_data
 
         except Exception as alt_error:
-            print(f"❌ Alternative method also failed: {alt_error}")
+            print(f" Alternative method also failed: {alt_error}")
             return None
 
 
 def calculate_statistics(price_data):
     """Calculate daily returns, mean returns, and covariance matrix"""
-    print("\n📊 Calculating statistics...")
+    print("\n Calculating statistics...")
 
     daily_returns = price_data.pct_change().dropna()
     mean_returns = daily_returns.mean() * 252
@@ -245,7 +244,7 @@ def calculate_statistics(price_data):
 
 def simulate_portfolios(mean_returns, cov_matrix, num_portfolios=MONTE_CARLO_SIMULATIONS):
     """Run Monte Carlo simulation to generate random portfolios"""
-    print(f"\n🎲 Running {num_portfolios:,} portfolio simulations...")
+    print(f"\n Running {num_portfolios:,} portfolio simulations...")
     print("   (This shows the 'cloud' of all possible portfolios)")
 
     num_assets = len(mean_returns)
@@ -253,20 +252,16 @@ def simulate_portfolios(mean_returns, cov_matrix, num_portfolios=MONTE_CARLO_SIM
     weight_records = []
 
     for i in range(num_portfolios):
-        # Generate random weights that sum to 1
         weights = np.random.random(num_assets)
         weights /= np.sum(weights)
 
-        # Calculate portfolio statistics
         portfolio_return = np.dot(weights, mean_returns)
         portfolio_risk = np.sqrt(np.dot(weights.T, np.dot(cov_matrix, weights)))
         sharpe_ratio = (portfolio_return - RISK_FREE_RATE) / portfolio_risk if portfolio_risk > 0 else 0
 
-        # Store results
         results[i] = [portfolio_return, portfolio_risk, sharpe_ratio]
         weight_records.append(weights)
 
-        # Show progress for large simulations
         if num_portfolios > 10000 and i % 10000 == 0 and i > 0:
             print(f"   Completed {i:,} simulations...")
 
@@ -276,7 +271,7 @@ def simulate_portfolios(mean_returns, cov_matrix, num_portfolios=MONTE_CARLO_SIM
 
 def find_optimal_portfolio(mean_returns, cov_matrix):
     """Find portfolio with maximum Sharpe ratio using optimization"""
-    print("🔍 Finding optimal portfolio (max Sharpe ratio)...")
+    print(" Finding optimal portfolio (max Sharpe ratio)...")
 
     num_assets = len(mean_returns)
     constraints = ({'type': 'eq', 'fun': lambda x: np.sum(x) - 1})
@@ -294,7 +289,7 @@ def find_optimal_portfolio(mean_returns, cov_matrix):
                           constraints=constraints)
 
         if not result.success:
-            print(f"⚠️ Optimization warning: {result.message}")
+            print(f" Optimization warning: {result.message}")
 
         optimal_weights = result.x
         optimal_return = np.dot(optimal_weights, mean_returns)
@@ -304,8 +299,7 @@ def find_optimal_portfolio(mean_returns, cov_matrix):
         return optimal_weights, optimal_return, optimal_risk, optimal_sharpe
 
     except Exception as e:
-        print(f"❌ Optimization error: {e}")
-        # Return equal weights as fallback
+        print(f" Optimization error: {e}")
         equal_weights = np.array([1. / num_assets] * num_assets)
         opt_return = np.dot(equal_weights, mean_returns)
         opt_risk = np.sqrt(np.dot(equal_weights.T, np.dot(cov_matrix, equal_weights)))
@@ -314,8 +308,7 @@ def find_optimal_portfolio(mean_returns, cov_matrix):
 
 
 def generate_efficient_frontier(mean_returns, cov_matrix, target_returns):
-    """Calculate minimum risk for given target returns"""
-    print("📐 Calculating efficient frontier...")
+    print(" Calculating efficient frontier...")
     print("   (This finds the mathematically optimal risk-return tradeoff)")
 
     num_assets = len(mean_returns)
@@ -325,7 +318,6 @@ def generate_efficient_frontier(mean_returns, cov_matrix, target_returns):
         return np.sqrt(np.dot(weights.T, np.dot(cov_matrix, weights)))
 
     for i, target_return in enumerate(target_returns):
-        # Constraints: weights sum to 1 and achieve target return
         constraints = [
             {'type': 'eq', 'fun': lambda x: np.sum(x) - 1},
             {'type': 'eq', 'fun': lambda x: np.dot(x, mean_returns) - target_return}
@@ -333,7 +325,6 @@ def generate_efficient_frontier(mean_returns, cov_matrix, target_returns):
         bounds = tuple((0, 1) for _ in range(num_assets))
         init_guess = num_assets * [1. / num_assets]
 
-        # Find minimum risk for this target return
         result = minimize(portfolio_volatility, init_guess,
                           method='SLSQP', bounds=bounds,
                           constraints=constraints)
@@ -345,7 +336,6 @@ def generate_efficient_frontier(mean_returns, cov_matrix, target_returns):
                 'weights': result.x
             })
 
-        # Show progress
         if len(target_returns) > 10 and i % 5 == 0:
             print(f"   Calculated {i + 1}/{len(target_returns)} frontier points...")
 
@@ -357,7 +347,7 @@ def write_to_excel(tickers, mean_returns, cov_matrix,
                    simulation_results, weight_records,
                    optimal_weights, optimal_return, optimal_risk, optimal_sharpe,
                    frontier_df):
-    print("\n💾 Writing results to Excel...")
+    print("\n Writing results to Excel...")
 
     wb = Workbook()
     ws = wb.active
@@ -532,9 +522,9 @@ def write_to_excel(tickers, mean_returns, cov_matrix,
         ws.add_chart(chart, "F3")
 
     except Exception as e:
-        print(f"⚠️ Could not create chart: {e}")
+        print(f" Could not create chart: {e}")
 
-    # ===== FORMATTING =====
+
     # Format percentages
     from openpyxl.styles import numbers
     for row in ws.iter_rows(min_row=1, max_row=ws.max_row, min_col=1, max_col=4):
@@ -547,11 +537,10 @@ def write_to_excel(tickers, mean_returns, cov_matrix,
                 except:
                     pass
 
-    # Adjust column widths
     for column in ['A', 'B', 'C', 'D', 'E', 'F', 'G']:
         ws.column_dimensions[column].width = 20
 
-    # Add borders to important sections
+
     from openpyxl.styles import Border, Side, PatternFill
 
     thin_border = Border(left=Side(style='thin'),
@@ -559,29 +548,29 @@ def write_to_excel(tickers, mean_returns, cov_matrix,
                          top=Side(style='thin'),
                          bottom=Side(style='thin'))
 
-    # Apply borders to headers
+
     for row in range(1, current_row):
         if ws.cell(row=row, column=1).value and "SECTION" in str(ws.cell(row=row, column=1).value):
             for col in range(1, 6):
                 ws.cell(row=row, column=col).border = thin_border
 
     wb.save(EXCEL_FILE_NAME)
-    print(f"✅ Results saved to '{EXCEL_FILE_NAME}'")
+    print(f" Results saved to '{EXCEL_FILE_NAME}'")
 
 
 def open_excel_file(file_path):
     """Automatically open Excel file based on operating system"""
-    print("\n🚀 Opening Excel file automatically...")
+    print("\n Opening Excel file automatically...")
 
     if not os.path.exists(file_path):
-        print(f"❌ File not found: {file_path}")
+        print(f" File not found: {file_path}")
         return False
 
     try:
         # Windows
         if os.name == 'nt':
             os.startfile(file_path)
-            print(f"✅ Excel opened on Windows: {file_path}")
+            print(f" Excel opened on Windows: {file_path}")
             return True
 
         # macOS
@@ -589,42 +578,41 @@ def open_excel_file(file_path):
             # Check if we're on macOS (Darwin)
             if sys.platform == 'darwin':
                 subprocess.run(['open', file_path])
-                print(f"✅ Excel opened on macOS: {file_path}")
+                print(f" Excel opened on macOS: {file_path}")
                 return True
             # Linux
             else:
                 subprocess.run(['xdg-open', file_path])
-                print(f"✅ File opened on Linux: {file_path}")
+                print(f" File opened on Linux: {file_path}")
                 return True
 
         # Fallback for any other OS
         else:
             abs_path = os.path.abspath(file_path)
             webbrowser.open(f'file://{abs_path}')
-            print(f"✅ File opened in default application: {file_path}")
+            print(f" File opened in default application: {file_path}")
             return True
 
     except Exception as e:
-        print(f"⚠️ Could not open Excel automatically: {e}")
+        print(f" Could not open Excel automatically: {e}")
         print(f"   Please manually open: {file_path}")
         return False
 
 
-# ==================== MAIN EXECUTION ====================
 if __name__ == "__main__":
     print("\n" + "=" * 60)
     print("PORTFOLIO OPTIMIZER - COMPLETE VERSION")
     print("=" * 60)
-    print("📊 Creates efficient frontier for ANY number of stocks")
-    print("🎲 Includes Monte Carlo simulation for context")
-    print("📈 Automatically opens Excel with results")
+    print(" Creates efficient frontier for ANY number of stocks")
+    print(" Includes Monte Carlo simulation for context")
+    print(" Automatically opens Excel with results")
     print("=" * 60)
 
     # Step 1: Get tickers from user
     USER_TICKERS = get_tickers_from_user()
 
     if len(USER_TICKERS) < 2:
-        print("❌ Need at least 2 tickers for portfolio optimization.")
+        print(" Need at least 2 tickers for portfolio optimization.")
         print("Please run the program again with more tickers.")
         sys.exit(1)
 
@@ -632,8 +620,8 @@ if __name__ == "__main__":
     price_data = fetch_stock_data(USER_TICKERS)
 
     if price_data is None:
-        print("❌ Failed to download data.")
-        print("\n💡 TROUBLESHOOTING TIPS:")
+        print(" Failed to download data.")
+        print("\n TROUBLESHOOTING TIPS:")
         print("1. Check your internet connection")
         print("2. Verify ticker symbols are correct")
         print("3. Try fewer tickers (3-5 to start)")
@@ -649,7 +637,7 @@ if __name__ == "__main__":
     daily_returns, mean_returns, cov_matrix = calculate_statistics(price_data)
 
     # Step 3: Display asset statistics
-    print(f"\n📈 ASSET STATISTICS (Annualized):")
+    print(f"\n ASSET STATISTICS (Annualized):")
     print(f"   {'Ticker':8s} {'Return':>10s} {'Risk':>10s}")
     print(f"   {'-' * 8} {'-' * 10} {'-' * 10}")
     for ticker in USER_TICKERS:
@@ -658,7 +646,7 @@ if __name__ == "__main__":
         print(f"   {ticker:8s} {ret * 100:9.2f}% {vol * 100:9.2f}%")
 
     # Step 4: Run Monte Carlo simulation
-    print(f"\n🎲 MONTE CARLO SIMULATION:")
+    print(f"\n MONTE CARLO SIMULATION:")
     print("   Purpose: Shows ALL possible portfolios (grey dots)")
     print("   Helps visualize where the optimal frontier lies")
 
@@ -667,7 +655,7 @@ if __name__ == "__main__":
     )
 
     # Step 5: Find optimal portfolio
-    print(f"\n🔍 FINDING OPTIMAL PORTFOLIO:")
+    print(f"\n FINDING OPTIMAL PORTFOLIO:")
     print("   Method: Maximizes Sharpe Ratio (Return per unit of Risk)")
     print("   This is the mathematically 'best' portfolio")
 
@@ -676,19 +664,19 @@ if __name__ == "__main__":
     )
 
     # Step 6: Generate efficient frontier
-    print(f"\n📐 CALCULATING EFFICIENT FRONTIER:")
+    print(f"\n CALCULATING EFFICIENT FRONTIER:")
     print("   This is the OPTIMAL risk-return tradeoff curve")
     print("   Every point on this curve is mathematically optimal")
 
     target_returns = np.linspace(
         mean_returns.min() * 0.7,
         mean_returns.max() * 1.3,
-        25  # More points for smoother curve
+        25
     )
     frontier_df = generate_efficient_frontier(mean_returns, cov_matrix, target_returns)
 
     # Step 7: Display optimal portfolio
-    print(f"\n✨ OPTIMAL PORTFOLIO FOUND:")
+    print(f"\n OPTIMAL PORTFOLIO FOUND:")
     print(f"   {'Ticker':10s} {'Weight':>10s}")
     print(f"   {'-' * 10} {'-' * 10}")
     for ticker, weight in zip(USER_TICKERS, optimal_weights):
@@ -714,20 +702,20 @@ if __name__ == "__main__":
     print("\n" + "=" * 60)
     print("ANALYSIS COMPLETE!")
     print("=" * 60)
-    print(f"\n📊 Results saved to: {os.path.abspath(EXCEL_FILE_NAME)}")
+    print(f"\n Results saved to: {os.path.abspath(EXCEL_FILE_NAME)}")
 
-    print(f"\n📈 WHAT YOU'RE SEEING IN EXCEL:")
+    print(f"\n WHAT YOU'RE SEEING IN EXCEL:")
     print("   1. GREY DOTS - Random portfolios from Monte Carlo")
     print("   2. RED LINE - Efficient Frontier (optimal portfolios)")
     print("   3. GOLD STAR - Your optimal portfolio (max Sharpe)")
 
-    print(f"\n🎯 INTERPRETATION GUIDE:")
+    print(f"\n INTERPRETATION GUIDE:")
     print("   • Higher on chart = Higher returns")
     print("   • Further right = Higher risk")
     print("   • Efficient frontier = Best possible trade-off")
     print("   • Optimal portfolio = Best risk-adjusted return")
 
-    print("\n🔄 To analyze different tickers, simply run this script again.")
+    print("\n To analyze different tickers, simply run this script again.")
 
     # Keep window open on Windows
     if os.name == 'nt':
