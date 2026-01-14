@@ -37,10 +37,10 @@ def get_tickers_from_user():
         tickers = [ticker.strip().upper() for ticker in ticker_input.split(",") if ticker.strip()]
 
         if not tickers:
-            print("⚠️ No valid tickers entered. Using default example.")
+            print(" No valid tickers entered. Using default example.")
             return ["AAPL", "MSFT", "GOOG"]
 
-        print(f"\n✅ You entered {len(tickers)} tickers: {', '.join(tickers)}")
+        print(f"\n You entered {len(tickers)} tickers: {', '.join(tickers)}")
         return tickers
 
     elif choice == "2":
@@ -632,7 +632,7 @@ if __name__ == "__main__":
     # Update tickers list with successfully downloaded tickers
     USER_TICKERS = price_data.columns.tolist()
 
-    print(f"\n✅ Analyzing {len(USER_TICKERS)} assets:")
+    print(f"\n Analyzing {len(USER_TICKERS)} assets:")
 
     daily_returns, mean_returns, cov_matrix = calculate_statistics(price_data)
 
